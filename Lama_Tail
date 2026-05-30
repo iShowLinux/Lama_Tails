@@ -1,0 +1,45 @@
+#Thanks for checking out my repo, please feel free to star and reshare ! ISL
+# Install Tailscale + Ollama on Windows
+# Run as Administrator
+
+Write-Host "Installing Tailscale and Ollama..." -ForegroundColor Cyan
+
+# Make sure winget exists
+if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+    Write-Host "winget is not installed. Install App Installer from Microsoft Store first." -ForegroundColor Red
+    exit 1
+}
+
+# Install Tailscale
+Write-Host "Installing Tailscale..." -ForegroundColor Yellow
+winget install --id Tailscale.Tailscale -e --accept-source-agreements --accept-package-agreements
+
+# Install Ollama
+Write-Host "Installing Ollama..." -ForegroundColor Yellow
+winget install --id Ollama.Ollama -e --accept-source-agreements --accept-package-agreements
+
+# Refresh PATH
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+
+# Start Tailscale
+Write-Host "Starting Tailscale login..." -ForegroundColor Yellow
+Start-Process "tailscale" -ArgumentList "up"
+
+# Start Ollama service/app
+Write-Host "Starting Ollama..." -ForegroundColor Yellow
+Start-Process "ollama" -ArgumentList "serve"
+
+Start-Sleep -Seconds 5
+
+# Pull a useful local model
+Write-Host "Pulling qwen2.5-coder model..." -ForegroundColor Yellow
+ollama pull qwen2.5-coder
+
+Write-Host ""
+Write-Host "Done." -ForegroundColor Green
+Write-Host "Test Ollama with:" -ForegroundColor Cyan
+Write-Host "ollama run qwen2.5-coder"
+Write-Host ""
+Write-Host "Check Tailscale with:" -ForegroundColor Cyan
+Write-Host "tailscale status"
+ 
